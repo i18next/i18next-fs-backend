@@ -1,10 +1,13 @@
 import expect from 'expect.js'
-import { dirname } from 'path'
+import { dirname, join } from 'path'
+import { mkdtempSync, rmSync, writeFileSync } from 'fs'
+import { tmpdir } from 'os'
 import { fileURLToPath } from 'url'
 const __dirname = dirname(fileURLToPath(import.meta.url))
 import i18next from 'i18next'
 import Backend from '../index.js'
 import { writeFile } from '../lib/writeFile.js'
+import { readFile } from '../lib/readFile.js'
 
 i18next.init({ fallbackLng: 'en', ns: 'test' })
 
@@ -50,5 +53,35 @@ describe('BackendConnector with js', () => {
         })
       })
     })
+  })
+})
+
+describe('reading a js file written by hand', () => {
+  let dir
+
+  before(() => {
+    dir = mkdtempSync(join(tmpdir(), 'i18next-fs-backend-js-'))
+  })
+
+  after(() => {
+    rmSync(dir, { recursive: true, force: true })
+  })
+
+  const read = (content) => {
+    const file = join(dir, 'translation.js')
+    writeFileSync(file, content)
+    return readFile(file).then(({ data }) => data)
+  }
+
+  it('loads `export default {…};` with a trailing semicolon', async () => {
+    expect(await read('export default {\n  "key": "passing"\n};\n')).to.eql({ key: 'passing' })
+  })
+
+  it('loads `module.exports = {…};` with a trailing semicolon', async () => {
+    expect(await read("module.exports = {\n  key: 'passing'\n};\n")).to.eql({ key: 'passing' })
+  })
+
+  it('keeps a `};` inside a value', async () => {
+    expect(await read('export default {\n  "key": "a};b"\n}\n')).to.eql({ key: 'a};b' })
   })
 })
