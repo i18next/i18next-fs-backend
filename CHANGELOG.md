@@ -1,4 +1,4 @@
-### Unreleased
+### 2.7.4
 
 - fix: a `.js` / `.ts` translation file that ends with a semicolon (`export default {…};`, `module.exports = {…};`, as Prettier and i18next-cli's `js` output write it) loads again. Since 1.1.5 the last `};` of the file was removed together with its closing brace, so loading failed with `Unexpected token ')'`; a `};` inside a value, also one saved to a `.js` `addPath`, lost those two characters and is now kept. Thanks [@adityasinghnx](https://github.com/adityasinghnx) ([#96](https://github.com/i18next/i18next-fs-backend/pull/96))
 
