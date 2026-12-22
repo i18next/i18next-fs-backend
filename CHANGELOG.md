@@ -1,3 +1,7 @@
+### Unreleased
+
+- fix: missing keys that keep arriving faster than every 250 ms no longer hold back the write to the `addPath` file: it is written at the latest 1 second after the first waiting key. Before, nothing was saved and the queue grew until the keys stopped. The `create` and `save` callbacks are now also called for a dropped write (unsafe language or namespace) and when there is nothing to write, and finished languages and namespaces no longer leave empty entries in memory. Thanks @adityasunny06help-coder
+
 ### 2.7.4
 
 - fix: a `.js` / `.ts` translation file that ends with a semicolon (`export default {…};`, `module.exports = {…};`, as Prettier and i18next-cli's `js` output write it) loads again. Since 1.1.5 the last `};` of the file was removed together with its closing brace, so loading failed with `Unexpected token ')'`; a `};` inside a value, also one saved to a `.js` `addPath`, lost those two characters and is now kept. Thanks [@adityasinghnx](https://github.com/adityasinghnx) ([#96](https://github.com/i18next/i18next-fs-backend/pull/96))
