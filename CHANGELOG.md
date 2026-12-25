@@ -1,4 +1,4 @@
-### Unreleased
+### 2.7.5
 
 - fix: missing keys that keep arriving faster than every 250 ms no longer hold back the write to the `addPath` file: it is written at the latest 1 second after the first waiting key. Before, nothing was saved and the queue grew until the keys stopped. The `create` and `save` callbacks are now also called for a dropped write (unsafe language or namespace) and when there is nothing to write, and finished languages and namespaces no longer leave empty entries in memory. Thanks @adityasunny06help-coder
 
